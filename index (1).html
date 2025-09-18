@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User App</title>
+  <script async src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFmhuYF3CMpp02uVs4bMexVZjFaIrMXGg",
+      authDomain: "jast-62082.firebaseapp.com",
+      databaseURL: "https://jast-62082-default-rtdb.firebaseio.com",
+      projectId: "jast-62082",
+      storageBucket: "jast-62082.firebasestorage.app",
+      messagingSenderId: "753595775081",
+      appId: "1:753595775081:web:010f4a38e9f28fabc00af8",
+      measurementId: "G-TM0EPQMKVW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const username = tg.initDataUnsafe?.user?.username || "Guest";
+    const userId = tg.initDataUnsafe?.user?.id || "unknown";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("userInfo").innerHTML = `<p>Hello, ${username}</p>`;
+
+      const BOT_USERNAME = "Limonverse_Bot";
+      document.getElementById("refLink").textContent = `https://t.me/${BOT_USERNAME}?start=${userId}`;
+
+      const taskList = document.getElementById("taskList");
+      onSnapshot(collection(db, "tasks"), (snapshot) => {
+        taskList.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const li = document.createElement("li");
+          li.textContent = doc.data().text;
+          taskList.appendChild(li);
+        });
+      });
+    });
+  </script>
+</head>
+<body>
+  <h2>Welcome User</h2>
+  <div id="userInfo"></div>
+  <h3>Available Tasks</h3>
+  <ul id="taskList"></ul>
+  <h3>Your Referral Link</h3>
+  <p id="refLink"></p>
+</body>
+</html>
